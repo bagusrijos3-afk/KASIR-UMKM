@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#E8640A"/>
+<title>Kasir App</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#FAFAF8;color:#1C1C1E;overscroll-behavior:none;font-size:14px;}
+button,input,select{font-family:inherit;font-size:14px;}
+button{cursor:pointer;border:none;outline:none;}
+input{outline:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px;}
+
+/* Layout */
+.page{display:none;min-height:100vh;max-width:480px;margin:0 auto;position:relative;}
+.page.active{display:block;}
+.header{position:sticky;top:0;z-index:50;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.header-orange{background:linear-gradient(135deg,#E8640A,#FF8C38);}
+.header-dark{background:linear-gradient(135deg,#1a1a2e,#16213e);}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #E5E5EA;display:flex;z-index:50;}
+.bottom-nav button{flex:1;padding:8px 2px 12px;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:#8A8A8E;font-size:9px;font-weight:700;}
+.bottom-nav button.active{color:#E8640A;}
+.bottom-nav button span.ico{font-size:18px;}
+.content{padding-bottom:90px;}
+.card{background:#fff;border-radius:14px;border:1px solid #E5E5EA;overflow:hidden;margin-bottom:10px;}
+.card-body{padding:14px;}
+.row{display:flex;align-items:center;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+
+/* Buttons */
+.btn{border-radius:10px;padding:10px 16px;font-weight:700;border:none;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-orange{background:#E8640A;color:#fff;}
+.btn-green{background:#1E7A4A;color:#fff;}
+.btn-red{background:#C0392B;color:#fff;}
+.btn-gray{background:#E5E5EA;color:#1C1C1E;}
+.btn-orange-pale{background:#FFF0E6;color:#E8640A;}
+.btn-red-pale{background:#FDECEA;color:#C0392B;border:1px solid #C0392B;}
+.btn-outline-orange{background:transparent;color:#E8640A;border:1px solid #E8640A;}
+.btn-wa{background:#25D366;color:#fff;}
+.btn-full{width:100%;padding:13px 0;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+
+/* Inputs */
+.inp{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #E5E5EA;background:#fff;color:#1C1C1E;}
+.inp:focus{border-color:#E8640A;}
+.lbl{font-size:11px;font-weight:700;color:#8A8A8E;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:block;}
+.inp-group{margin-bottom:10px;}
+
+/* Stat box */
+.stat-box{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #E5E5EA;}
+.stat-label{font-size:11px;color:#8A8A8E;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.stat-value{font-size:17px;font-weight:900;margin-top:2px;}
+.stat-sub{font-size:11px;color:#8A8A8E;margin-top:2px;}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding-bottom:28px;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #E5E5EA;position:sticky;top:0;background:#fff;z-index:1;}
+.modal-body{padding:16px 20px;}
+
+/* Alert */
+.alert-warn{background:#FFF8E1;border:1px solid #FFD54F;border-radius:10px;padding:10px 14px;font-size:12px;color:#E65100;font-weight:700;margin-bottom:10px;}
+.alert-kritis{background:#FFF3E0;border:1px solid #FFB300;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+
+/* Stok bar */
+.stok-bar-bg{background:#F0F0F0;border-radius:4px;height:6px;overflow:hidden;margin-top:8px;}
+.stok-bar-fill{height:100%;border-radius:4px;}
+
+/* Menu grid */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;}
+.menu-card{background:#fff;border:1.5px solid #E5E5EA;border-radius:12px;padding:12px 10px;cursor:pointer;position:relative;transition:border-color .15s;}
+.menu-card.selected{border-color:#E8640A;box-shadow:0 2px 12px rgba(232,100,10,.15);}
+.menu-card.habis{background:#F5F5F5;opacity:.6;cursor:not-allowed;}
+.menu-card .badge{position:absolute;top:6px;right:8px;background:#E8640A;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;}
+.menu-card .badge-habis{position:absolute;top:6px;left:8px;background:#C0392B;color:#fff;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:700;}
+
+/* Struk */
+.struk-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:20px;}
+.struk-overlay.open{display:flex;}
+.struk-box{background:#fff;border-radius:16px;width:100%;max-width:340px;padding:24px 20px;font-family:monospace;max-height:90vh;overflow-y:auto;}
+
+/* Halaman awal */
+#pg-awal{background:linear-gradient(160deg,#E8640A 0%,#FF8C38 50%,#FFB347 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+#pg-awal .logo{font-size:56px;margin-bottom:8px;text-align:center;}
+#pg-awal .toko-nama{font-size:28px;font-weight:900;color:#fff;letter-spacing:1px;text-align:center;}
+#pg-awal .toko-tagline{font-size:14px;color:rgba(255,255,255,.85);margin-top:4px;text-align:center;}
+#pg-awal .btn-area{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;margin-top:48px;}
+.btn-awal-karyawan{background:#fff;color:#E8640A;border-radius:14px;padding:16px;font-size:16px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.12);}
+.btn-awal-owner{background:rgba(255,255,255,.2);color:#fff;border-radius:14px;padding:16px;font-size:16px;font-weight:700;border:2px solid rgba(255,255,255,.5);}
+
+/* Colors */
+.text-orange{color:#E8640A;}
+.text-green{color:#1E7A4A;}
+.text-red{color:#C0392B;}
+.text-muted{color:#8A8A8E;}
+.bg-orange-pale{background:#FFF0E6;}
+.bg-green-pale{background:#E8F5EE;}
+.bg-red-pale{background:#FDECEA;}
+.bg-gray{background:#F5F5F5;}
+.dashed-border{border-bottom:1px dashed #E5E5EA;padding-bottom:6px;margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- ═══ HALAMAN AWAL ═══ -->
+<div id="pg-awal" class="page active" style="min-height:100vh;">
+  <div class="logo">🍊</div>
+  <div class="toko-nama" id="awal-nama-toko">Kasir App</div>
+  <div class="toko-tagline" id="awal-tagline"></div>
+  <div class="btn-area">
+    <button class="btn-awal-karyawan" onclick="bukaModalPilihKaryawan()">👤 Masuk sebagai Karyawan</button>
+    <button class="btn-awal-owner" onclick="bukaModalPassword()">👑 Masuk sebagai Owner</button>
+  </div>
+</div>
+
+<!-- ═══ MODE KARYAWAN ═══ -->
+<div id="pg-karyawan" class="page">
+  <div class="header header-orange">
+    <div>
+      <div style="font-size:16px;font-weight:900;color:#fff;" id="k-nama-toko">Kasir App</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.85);" id="k-nama-karyawan">👤</div>
+    </div>
+    <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;padding:6px 12px;font-size:12px;" onclick="logout()">Keluar</button>
+  </div>
+  <div class="content" id="k-content">
+    <!-- diisi JS -->
+  </div>
+  <div class="bottom-nav" id="k-nav">
+    <button onclick="kTab('kasir')" id="k-tab-kasir" class="active"><span class="ico">🧾</span>Kasir</button>
+    <button onclick="kTab('laporan')" id="k-tab-laporan"><span class="ico">📤</span>Laporan Shift</button>
+  </div>
+</div>
+
+<!-- ═══ MODE OWNER ═══ -->
+<div id="pg-owner" class="page">
+  <div class="header header-dark">
+    <div>
+      <div style="font-size:16px;font-weight:900;color:#fff;" id="o-nama-toko">Kasir App</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.7);">👑 Mode Owner</div>
+    </div>
+    <div class="row" style="gap:8px;">
+      <div id="o-stok-badge" style="display:none;background:#C0392B;color:#fff;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:700;"></div>
+      <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;font-size:12px;" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+  <div class="content" id="o-content"></div>
+  <div class="bottom-nav" style="overflow-x:auto;" id="o-nav">
+    <button onclick="oTab('dashboard')" id="o-tab-dashboard" class="active"><span class="ico">📊</span>Dashboard</button>
+    <button onclick="oTab('kasir')" id="o-tab-kasir"><span class="ico">🧾</span>Kasir</button>
+    <button onclick="oTab('menu')" id="o-tab-menu"><span class="ico">📋</span>Menu</button>
+    <button onclick="oTab('stok')" id="o-tab-stok"><span class="ico">📦</span>Stok</button>
+    <button onclick="oTab('laporan')" id="o-tab-laporan"><span class="ico">📈</span>Laporan</button>
+    <button onclick="oTab('setting')" id="o-tab-setting"><span class="ico">⚙️</span>Setting</button>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Pilih Karyawan -->
+<div class="modal-overlay" id="modal-pilih-karyawan">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;">Pilih Nama Karyawan</span>
+      <button onclick="tutupModal('modal-pilih-karyawan')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body" id="modal-karyawan-list"></div>
+  </div>
+</div>
+
+<!-- Password Owner -->
+<div class="modal-overlay" id="modal-password">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;">Password Owner</span>
+      <button onclick="tutupModal('modal-password')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="inp-group">
+        <label class="lbl">Password</label>
+        <input type="password" class="inp" id="inp-password" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter')cekPassword()"/>
+        <div id="pw-error" style="color:#C0392B;font-size:12px;margin-top:6px;display:none;"></div>
+      </div>
+      <button class="btn btn-orange btn-full" onclick="cekPassword()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ganti Password -->
+<div class="modal-overlay" id="modal-ganti-pw">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;">Ganti Password Owner</span>
+      <button onclick="tutupModal('modal-ganti-pw')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="inp-group"><label class="lbl">Password Lama</label><input type="password" class="inp" id="pw-lama"/></div>
+      <div class="inp-group"><label class="lbl">Password Baru</label><input type="password" class="inp" id="pw-baru"/></div>
+      <div class="inp-group"><label class="lbl">Konfirmasi Password Baru</label><input type="password" class="inp" id="pw-konfirm"/></div>
+      <div id="ganti-pw-error" style="color:#C0392B;font-size:12px;margin-bottom:10px;display:none;"></div>
+      <button class="btn btn-orange btn-full" onclick="gantiPassword()">Simpan Password Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tambah/Edit Menu -->
+<div class="modal-overlay" id="modal-menu-form">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;" id="modal-menu-title">Tambah Menu</span>
+      <button onclick="tutupModal('modal-menu-form')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="form-menu-id"/>
+      <div class="inp-group"><label class="lbl">Nama Menu *</label><input class="inp" id="form-menu-nama" placeholder="cth: Jeruk Sunkist"/></div>
+      <div class="inp-group"><label class="lbl">Kategori</label><input class="inp" id="form-menu-kategori" placeholder="cth: Sunkist, Lokal"/></div>
+      <div class="inp-group"><label class="lbl">Satuan</label><input class="inp" id="form-menu-satuan" placeholder="cup, botol, pcs..."/></div>
+      <div class="grid2" style="margin-bottom:10px;">
+        <div><label class="lbl">HPP (Rp)</label><input type="number" class="inp" id="form-menu-hpp" placeholder="0" oninput="hitungMargin()"/></div>
+        <div><label class="lbl">Harga Jual *</label><input type="number" class="inp" id="form-menu-harga" placeholder="0" oninput="hitungMargin()"/></div>
+      </div>
+      <div id="info-margin" style="display:none;background:#E8F5EE;border-radius:8px;padding:8px 12px;font-size:12px;color:#1E7A4A;font-weight:700;margin-bottom:10px;"></div>
+      <div class="grid2" style="margin-bottom:10px;">
+        <div><label class="lbl">Stok Awal</label><input type="number" class="inp" id="form-menu-stok" placeholder="0"/></div>
+        <div><label class="lbl">Min. Stok</label><input type="number" class="inp" id="form-menu-minstok" placeholder="5"/></div>
+      </div>
+      <button class="btn btn-orange btn-full" onclick="simpanMenu()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tambah Stok -->
+<div class="modal-overlay" id="modal-tambah-stok">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;" id="modal-stok-title">Tambah Stok</span>
+      <button onclick="tutupModal('modal-tambah-stok')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="stok-item-id"/>
+      <div style="font-size:13px;color:#8A8A8E;margin-bottom:12px;">Stok saat ini: <b id="stok-saat-ini"></b></div>
+      <div class="inp-group"><label class="lbl">Jumlah yang ditambahkan</label><input type="number" class="inp" id="inp-tambah-stok" placeholder="cth: 20" oninput="previewStok()"/></div>
+      <div id="preview-stok" style="display:none;font-size:13px;color:#1E7A4A;font-weight:700;margin-bottom:12px;"></div>
+      <button class="btn btn-orange btn-full" onclick="simpanTambahStok()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tambah Karyawan -->
+<div class="modal-overlay" id="modal-tambah-karyawan">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;">Tambah Karyawan</span>
+      <button onclick="tutupModal('modal-tambah-karyawan')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="inp-group"><label class="lbl">Nama Karyawan</label><input class="inp" id="inp-nama-karyawan" placeholder="cth: Budi" onkeydown="if(event.key==='Enter')simpanKaryawan()"/></div>
+      <button class="btn btn-orange btn-full" onclick="simpanKaryawan()">Tambah Karyawan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Transaksi -->
+<div class="modal-overlay" id="modal-detail-trx">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;">Detail Transaksi</span>
+      <button onclick="tutupModal('modal-detail-trx')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body" id="modal-detail-trx-body"></div>
+  </div>
+</div>
+
+<!-- Konfirmasi -->
+<div class="modal-overlay" id="modal-konfirmasi">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span style="font-weight:700;font-size:16px;" id="konfirmasi-title">Konfirmasi</span>
+      <button onclick="tutupModal('modal-konfirmasi')" style="background:none;font-size:20px;color:#8A8A8E;">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="konfirmasi-pesan" style="font-size:14px;color:#8A8A8E;margin-bottom:16px;line-height:1.6;"></p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gray" style="flex:1;" onclick="tutupModal('modal-konfirmasi')">Batal</button>
+        <button class="btn btn-red" style="flex:1;" id="konfirmasi-yes-btn">Ya</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Struk -->
+<div class="struk-overlay" id="struk-overlay">
+  <div class="struk-box" id="struk-content"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// DATA & STORAGE
+// ═══════════════════════════════════════════════════════════════════════
+const DB = {
+  load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+const DEF_SETTINGS = { namaToko: 'Kasir App', tagline: '', noHp: '', noWaOwner: '', minStokGlobal: 5, ownerPassword: '1234' };
+
+let state = {
+  settings: DB.load('ks_settings', DEF_SETTINGS),
+  menu: DB.load('ks_menu', []),
+  transaksi: DB.load('ks_transaksi', []),
+  karyawan: DB.load('ks_karyawan', []),
+  mode: null, // null | 'owner' | 'karyawan'
+  namaKaryawan: '',
+  keranjang: [],
+  currentKTab: 'kasir',
+  currentOTab: 'dashboard',
+  laporanView: 'harian',
+  laporanTgl: today(),
+  laporanBulan: todayMonth(),
+};
+
+function saveAll() {
+  DB.save('ks_settings', state.settings);
+  DB.save('ks_menu', state.menu);
+  DB.save('ks_transaksi', state.transaksi);
+  DB.save('ks_karyawan', state.karyawan);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════════════
+function rp(n) { return 'Rp ' + (n || 0).toLocaleString('id-ID'); }
+function today() { return new Date().toISOString().slice(0, 10); }
+function todayMonth() { return new Date().toISOString().slice(0, 7); }
+function nowStr() { return new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }); }
+function uid() { return Date.now(); }
+function el(id) { return document.getElementById(id); }
+function html(id, h) { const e = el(id); if (e) e.innerHTML = h; }
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════════════════
+function bukaModal(id) { el(id).classList.add('open'); }
+function tutupModal(id) { el(id).classList.remove('open'); }
+
+function konfirmasi(title, pesan, onYes) {
+  el('konfirmasi-title').textContent = title;
+  el('konfirmasi-pesan').textContent = pesan;
+  const btn = el('konfirmasi-yes-btn');
+  btn.onclick = () => { tutupModal('modal-konfirmasi'); onYes(); };
+  bukaModal('modal-konfirmasi');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NAVIGASI
+// ═══════════════════════════════════════════════════════════════════════
+function tampilPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  el(id).classList.add('active');
+}
+
+function logout() {
+  state.mode = null;
+  state.namaKaryawan = '';
+  state.keranjang = [];
+  tampilPage('pg-awal');
+  updateAwal();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// HALAMAN AWAL
+// ═══════════════════════════════════════════════════════════════════════
+function updateAwal() {
+  el('awal-nama-toko').textContent = state.settings.namaToko || 'Kasir App';
+  const tl = el('awal-tagline');
+  tl.textContent = state.settings.tagline || '';
+  tl.style.display = state.settings.tagline ? 'block' : 'none';
+}
+
+function bukaModalPilihKaryawan() {
+  const list = el('modal-karyawan-list');
+  if (state.karyawan.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:24px 0;color:#8A8A8E;">
+      <div style="font-size:36px;">👤</div>
+      <div style="margin-top:8px;font-size:14px;">Belum ada karyawan.</div>
+      <div style="font-size:12px;margin-top:4px;">Minta owner tambahkan nama karyawan di Setting.</div>
+    </div>`;
+  } else {
+    let h = '<div style="display:flex;flex-direction:column;gap:8px;">';
+    state.karyawan.forEach(k => {
+      h += `<button class="btn btn-orange-pale" style="padding:12px 16px;border-radius:10px;font-size:14px;justify-content:flex-start;" onclick="pilihKaryawan('${k.nama.replace(/'/g,"\\'")}')">👤 ${k.nama}</button>`;
+    });
+    h += '</div>';
+    list.innerHTML = h;
+  }
+  bukaModal('modal-pilih-karyawan');
+}
+
+function pilihKaryawan(nama) {
+  tutupModal('modal-pilih-karyawan');
+  state.namaKaryawan = nama;
+  state.mode = 'karyawan';
+  state.keranjang = [];
+  masukKaryawan();
+}
+
+function bukaModalPassword() {
+  el('inp-password').value = '';
+  el('pw-error').style.display = 'none';
+  bukaModal('modal-password');
+  setTimeout(() => el('inp-password').focus(), 300);
+}
+
+function cekPassword() {
+  const pw = el('inp-password').value;
+  if (pw === state.settings.ownerPassword) {
+    tutupModal('modal-password');
+    state.mode = 'owner';
+    masukOwner();
+  } else {
+    el('pw-error').textContent = 'Password salah. Coba lagi.';
+    el('pw-error').style.display = 'block';
+    el('inp-password').value = '';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODE KARYAWAN
+// ═══════════════════════════════════════════════════════════════════════
+function masukKaryawan() {
+  el('k-nama-toko').textContent = state.settings.namaToko;
+  el('k-nama-karyawan').textContent = '👤 ' + state.namaKaryawan;
+  tampilPage('pg-karyawan');
+  kTab('kasir');
+}
+
+function kTab(tab) {
+  state.currentKTab = tab;
+  document.querySelectorAll('#k-nav button').forEach(b => b.classList.remove('active'));
+  el('k-tab-' + tab).classList.add('active');
+  if (tab === 'kasir') renderKasir('k-content', false);
+  if (tab === 'laporan') renderLaporanShift();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODE OWNER
+// ═══════════════════════════════════════════════════════════════════════
+function masukOwner() {
+  el('o-nama-toko').textContent = state.settings.namaToko;
+  tampilPage('pg-owner');
+  oTab('dashboard');
+  updateOwnerBadge();
+}
+
+function updateOwnerBadge() {
+  const kritis = state.menu.filter(m => m.stok <= (m.minStok || 5)).length;
+  const badge = el('o-stok-badge');
+  if (kritis > 0) { badge.style.display = 'block'; badge.textContent = '⚠ ' + kritis + ' stok'; }
+  else badge.style.display = 'none';
+}
+
+function oTab(tab) {
+  state.currentOTab = tab;
+  document.querySelectorAll('#o-nav button').forEach(b => b.classList.remove('active'));
+  el('o-tab-' + tab).classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'kasir') renderKasir('o-content', true);
+  if (tab === 'menu') renderMenu();
+  if (tab === 'stok') renderStok();
+  if (tab === 'laporan') renderLaporan();
+  if (tab === 'setting') renderSetting();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// KASIR PANEL
+// ═══════════════════════════════════════════════════════════════════════
+function renderKasir(containerId, isOwner) {
+  const container = el(containerId);
+  const menuAktif = state.menu.filter(m => m.aktif !== false);
+  const stokWarn = state.menu.filter(m => m.stok > 0 && m.stok <= (m.minStok || 5));
+  const stokHabis = state.menu.filter(m => m.stok === 0);
+
+  let h = '';
+
+  // Warning stok
+  if (stokWarn.length > 0 || stokHabis.length > 0) {
+    h += `<div class="alert-warn" style="margin:10px 12px 0;">⚠ `;
+    if (stokHabis.length > 0) h += `Habis: ${stokHabis.map(m => m.nama).join(', ')}. `;
+    if (stokWarn.length > 0) h += `Menipis: ${stokWarn.map(m => m.nama + '(' + m.stok + ')').join(', ')}`;
+    h += `</div>`;
+  }
+
+  if (menuAktif.length === 0) {
+    h += `<div style="text-align:center;padding:60px 20px;color:#8A8A8E;"><div style="font-size:40px;">🍊</div><div style="margin-top:8px;">Belum ada menu. Tambah di tab Menu.</div></div>`;
+  } else {
+    h += '<div class="menu-grid">';
+    menuAktif.forEach(item => {
+      const dlK = state.keranjang.find(k => k.id === item.id);
+      const habis = item.stok === 0;
+      h += `<div class="menu-card${dlK ? ' selected' : ''}${habis ? ' habis' : ''}" onclick="tambahKeranjang(${item.id})">`;
+      if (dlK) h += `<div class="badge">×${dlK.qty}</div>`;
+      if (habis) h += `<div class="badge-habis">HABIS</div>`;
+      h += `<div style="font-size:11px;color:#8A8A8E;margin-bottom:3px;">${item.kategori || '—'}</div>`;
+      h += `<div style="font-size:13px;font-weight:700;line-height:1.3;margin-bottom:6px;">${item.nama}</div>`;
+      h += `<div style="font-size:14px;font-weight:700;color:#E8640A;">${rp(item.harga)}</div>`;
+      if (isOwner) h += `<div style="font-size:10px;color:#8A8A8E;margin-top:2px;">HPP: ${rp(item.hpp || 0)}</div>`;
+      h += `<div style="font-size:11px;color:#8A8A8E;margin-top:2px;">Stok: ${item.stok}</div>`;
+      h += `</div>`;
+    });
+    h += '</div>';
+  }
+
+  // Keranjang
+  if (state.keranjang.length > 0) {
+    const total = state.keranjang.reduce((s, k) => s + k.harga * k.qty, 0);
+    const totalQty = state.keranjang.reduce((s, k) => s + k.qty, 0);
+    h += `<div class="card" style="margin:0 12px 12px;">
+      <div class="between" style="background:#E8640A;padding:10px 14px;">
+        <span style="color:#fff;font-weight:700;font-size:13px;">🛒 Pesanan (${totalQty} item)</span>
+        <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;padding:3px 10px;font-size:11px;" onclick="batalKeranjang()">Batal</button>
+      </div>`;
+
+    state.keranjang.forEach(k => {
+      h += `<div class="between" style="padding:8px 14px;border-bottom:1px solid #E5E5EA;">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;">${k.nama}</div>
+          <div style="font-size:12px;color:#E8640A;">${rp(k.harga)}</div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button onclick="kurangKeranjang(${k.id})" style="width:26px;height:26px;border-radius:7px;border:1.5px solid #FFD4B0;background:#FFF0E6;font-weight:700;font-size:16px;color:#E8640A;">−</button>
+          <span style="font-weight:700;min-width:20px;text-align:center;">${k.qty}</span>
+          <button onclick="tambahKeranjang(${k.id})" style="width:26px;height:26px;border-radius:7px;border:1.5px solid #FFD4B0;background:#FFF0E6;font-weight:700;font-size:16px;color:#E8640A;">+</button>
+        </div>
+        <div style="margin-left:10px;min-width:72px;text-align:right;font-size:13px;font-weight:700;color:#E8640A;">${rp(k.harga * k.qty)}</div>
+        <button onclick="hapusItemKeranjang(${k.id})" style="background:none;color:#8A8A8E;margin-left:6px;font-size:16px;border:none;">✕</button>
+      </div>`;
+    });
+
+    h += `<div style="padding:12px 14px;">
+      <div class="between" style="font-size:16px;font-weight:700;margin-bottom:12px;">
+        <span>Total</span><span style="color:#E8640A;">${rp(total)}</span>
+      </div>
+      <label class="lbl">Uang Bayar</label>
+      <input class="inp" id="inp-bayar-${containerId}" placeholder="Masukkan nominal..." oninput="updateKembalian('${containerId}')"/>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">`;
+    [5000,10000,20000,50000,100000].forEach(n => {
+      h += `<button onclick="setBayar(${n},'${containerId}')" style="padding:4px 10px;border:1px solid #FFD4B0;border-radius:8px;background:#FFF0E6;font-size:11px;font-weight:700;color:#E8640A;">${rp(n)}</button>`;
+    });
+    h += `</div>
+      <div id="info-kembalian-${containerId}" style="display:none;margin-top:10px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;"></div>
+      <button class="btn btn-orange btn-full" style="margin-top:12px;font-size:15px;" id="btn-bayar-${containerId}" onclick="prosesBayar('${containerId}')">BAYAR SEKARANG</button>
+    </div></div>`;
+  }
+
+  container.innerHTML = h;
+}
+
+function tambahKeranjang(id) {
+  const item = state.menu.find(m => m.id === id);
+  if (!item || item.stok === 0) return;
+  const ada = state.keranjang.find(k => k.id === id);
+  if (ada) {
+    if (ada.qty >= item.stok) return;
+    ada.qty++;
+  } else {
+    state.keranjang.push({ id: item.id, nama: item.nama, harga: item.harga, hpp: item.hpp || 0, qty: 1 });
+  }
+  refreshKasir();
+}
+
+function kurangKeranjang(id) {
+  const idx = state.keranjang.findIndex(k => k.id === id);
+  if (idx === -1) return;
+  if (state.keranjang[idx].qty === 1) state.keranjang.splice(idx, 1);
+  else state.keranjang[idx].qty--;
+  refreshKasir();
+}
+
+function hapusItemKeranjang(id) {
+  state.keranjang = state.keranjang.filter(k => k.id !== id);
+  refreshKasir();
+}
+
+function batalKeranjang() {
+  konfirmasi('Batalkan Transaksi?', 'Semua item di keranjang akan dihapus.', () => {
+    state.keranjang = [];
+    refreshKasir();
+  });
+}
+
+function refreshKasir() {
+  const containerId = state.mode === 'karyawan' ? 'k-content' : 'o-content';
+  const isOwner = state.mode === 'owner';
+  renderKasir(containerId, isOwner);
+}
+
+function setBayar(n, containerId) {
+  const inp = el('inp-bayar-' + containerId);
+  if (inp) { inp.value = n; updateKembalian(containerId); }
+}
+
+function updateKembalian(containerId) {
+  const inp = el('inp-bayar-' + containerId);
+  if (!inp) return;
+  const total = state.keranjang.reduce((s, k) => s + k.harga * k.qty, 0);
+  const bayar = parseInt(inp.value.replace(/\D/g, '') || 0);
+  const kembalian = bayar - total;
+  const info = el('info-kembalian-' + containerId);
+  if (!info) return;
+  if (bayar > 0) {
+    info.style.display = 'block';
+    if (kembalian >= 0) {
+      info.style.background = '#E8F5EE'; info.style.color = '#1E7A4A';
+      info.textContent = 'Kembalian: ' + rp(kembalian);
+    } else {
+      info.style.background = '#FDECEA'; info.style.color = '#C0392B';
+      info.textContent = 'Kurang: ' + rp(Math.abs(kembalian));
+    }
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+function prosesBayar(containerId) {
+  const inp = el('inp-bayar-' + containerId);
+  if (!inp) return;
+  const total = state.keranjang.reduce((s, k) => s + k.harga * k.qty, 0);
+  const bayar = parseInt(inp.value.replace(/\D/g, '') || 0);
+  if (state.keranjang.length === 0 || bayar < total) return;
+  const kembalian = bayar - total;
+  const laba = state.keranjang.reduce((s, k) => s + (k.harga - k.hpp) * k.qty, 0);
+  const namaKasir = state.mode === 'owner' ? 'Owner' : state.namaKaryawan;
+
+  const trx = {
+    id: uid(), tanggal: today(), waktu: nowStr(), namaKaryawan: namaKasir,
+    items: state.keranjang.map(k => ({ id: k.id, nama: k.nama, qty: k.qty, harga: k.harga, hpp: k.hpp })),
+    total, laba, bayar, kembalian
+  };
+
+  // Kurangi stok
+  state.keranjang.forEach(k => {
+    const m = state.menu.find(m => m.id === k.id);
+    if (m) m.stok = Math.max(0, m.stok - k.qty);
+  });
+
+  state.transaksi.push(trx);
+  saveAll();
+
+  const keranjangSelesai = [...state.keranjang];
+  state.keranjang = [];
+  tampilStruk(trx, keranjangSelesai);
+}
+
+function tampilStruk(trx) {
+  let h = `<div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:20px;font-weight:900;letter-spacing:3px;color:#E8640A;">${state.settings.namaToko}</div>`;
+  if (state.settings.tagline) h += `<div style="font-size:11px;color:#8A8A8E;">${state.settings.tagline}</div>`;
+  if (state.settings.noHp) h += `<div style="font-size:11px;color:#8A8A8E;">📞 ${state.settings.noHp}</div>`;
+  h += `<div style="font-size:11px;color:#8A8A8E;margin-top:6px;">${trx.waktu}</div>
+    <div style="font-size:11px;color:#8A8A8E;">No. #${String(trx.id).slice(-6)}</div>
+    <div style="font-size:11px;color:#8A8A8E;">Kasir: ${trx.namaKaryawan}</div>
+  </div>
+  <div style="border-top:1px dashed #ddd;border-bottom:1px dashed #ddd;padding:10px 0;margin-bottom:10px;">`;
+  trx.items.forEach(it => {
+    h += `<div class="between" style="font-size:12px;margin-bottom:4px;"><span>${it.nama} ×${it.qty}</span><span>${rp(it.harga * it.qty)}</span></div>`;
+  });
+  h += `</div>
+  <div style="font-size:13px;">
+    <div class="between" style="font-weight:700;margin-bottom:4px;"><span>TOTAL</span><span style="color:#E8640A;">${rp(trx.total)}</span></div>
+    <div class="between" style="margin-bottom:2px;"><span>BAYAR</span><span>${rp(trx.bayar)}</span></div>
+    <div class="between" style="color:#1E7A4A;font-weight:700;"><span>KEMBALI</span><span>${rp(trx.kembalian)}</span></div>
+  </div>
+  <div style="text-align:center;margin-top:14px;font-size:11px;color:#8A8A8E;">Terima kasih sudah mampir! 🍊</div>
+  <button class="btn btn-orange btn-full" style="margin-top:16px;font-size:14px;" onclick="tutupStruk()">✓ SELESAI & TRANSAKSI BARU</button>
+  <button class="btn btn-outline-orange btn-full" style="margin-top:8px;font-size:13px;" onclick="window.print()">📸 Screenshot / Print Struk</button>`;
+
+  el('struk-content').innerHTML = h;
+  el('struk-overlay').classList.add('open');
+  updateOwnerBadge();
+}
+
+function tutupStruk() {
+  el('struk-overlay').classList.remove('open');
+  refreshKasir();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LAPORAN SHIFT (KARYAWAN)
+// ═══════════════════════════════════════════════════════════════════════
+function renderLaporanShift() {
+  const trxShift = state.transaksi.filter(t => t.tanggal === today() && t.namaKaryawan === state.namaKaryawan);
+  const omzet = trxShift.reduce((s, t) => s + t.total, 0);
+  const itemCount = {};
+  trxShift.forEach(t => t.items.forEach(it => { itemCount[it.nama] = (itemCount[it.nama] || 0) + it.qty; }));
+  const itemArr = Object.entries(itemCount).sort((a, b) => b[1] - a[1]);
+
+  let h = `<div style="padding:12px;padding-bottom:100px;">
+    <div style="background:linear-gradient(135deg,#E8640A,#FF8C38);border-radius:14px;padding:16px;color:#fff;margin-bottom:12px;">
+      <div style="font-size:12px;opacity:.85;margin-bottom:4px;">Laporan Shift Hari Ini</div>
+      <div style="font-size:11px;opacity:.75;">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-label">Total Omzet</div><div class="stat-value text-orange">${rp(omzet)}</div></div>
+      <div class="stat-box"><div class="stat-label">Transaksi</div><div class="stat-value text-green">${trxShift.length} struk</div></div>
+    </div>`;
+
+  if (itemArr.length > 0) {
+    h += `<div class="card card-body" style="margin-bottom:12px;"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">📦 Item Terjual</div>`;
+    itemArr.forEach(([nama, qty]) => {
+      h += `<div class="between dashed-border" style="font-size:13px;"><span>${nama}</span><span style="font-weight:700;color:#E8640A;">${qty} pcs</span></div>`;
+    });
+    h += `</div>`;
+  }
+
+  h += `<div class="card card-body" style="margin-bottom:16px;"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">📊 Stok Terakhir</div>`;
+  state.menu.forEach(m => {
+    h += `<div class="between dashed-border" style="font-size:13px;"><span>${m.nama}</span><span style="font-weight:700;color:${m.stok <= (m.minStok||5) ? '#C0392B' : '#1C1C1E'}">${m.stok} ${m.satuan||'pcs'}</span></div>`;
+  });
+  h += `</div>`;
+
+  if (!state.settings.noWaOwner) {
+    h += `<div class="alert-warn">⚠ Nomor WA owner belum diisi. Minta owner isi di Setting.</div>`;
+  } else {
+    h += `<button class="btn btn-wa btn-full" style="font-size:15px;" onclick="kirimLaporanWA()">📲 Kirim Laporan via WhatsApp</button>`;
+  }
+
+  h += `</div>`;
+  el('k-content').innerHTML = h;
+}
+
+function kirimLaporanWA() {
+  const trxShift = state.transaksi.filter(t => t.tanggal === today() && t.namaKaryawan === state.namaKaryawan);
+  const omzet = trxShift.reduce((s, t) => s + t.total, 0);
+  const itemCount = {};
+  trxShift.forEach(t => t.items.forEach(it => { itemCount[it.nama] = (itemCount[it.nama] || 0) + it.qty; }));
+
+  const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  let pesan = `*LAPORAN SHIFT*\n`;
+  pesan += `━━━━━━━━━━━━━━━━\n`;
+  pesan += `🏪 ${state.settings.namaToko}\n`;
+  pesan += `👤 Karyawan: ${state.namaKaryawan}\n`;
+  pesan += `📅 ${tgl}\n`;
+  pesan += `🕐 Dikirim: ${jam}\n`;
+  pesan += `━━━━━━━━━━━━━━━━\n\n`;
+  pesan += `💰 *Total Omzet: ${rp(omzet)}*\n`;
+  pesan += `🧾 Jumlah Transaksi: ${trxShift.length} struk\n\n`;
+
+  const itemArr = Object.entries(itemCount).sort((a, b) => b[1] - a[1]);
+  if (itemArr.length > 0) {
+    pesan += `📦 *Item Terjual:*\n`;
+    itemArr.forEach(([nama, qty]) => { pesan += `  • ${nama}: ${qty} pcs\n`; });
+    pesan += `\n`;
+  }
+
+  pesan += `📊 *Stok Terakhir:*\n`;
+  state.menu.forEach(m => { pesan += `  • ${m.nama}: ${m.stok} ${m.satuan||'pcs'}\n`; });
+  pesan += `\n_Laporan otomatis dari Kasir App_`;
+
+  const nomor = state.settings.noWaOwner.replace(/\D/g, '');
+  window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`, '_blank');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DASHBOARD OWNER
+// ═══════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const trxH = state.transaksi.filter(t => t.tanggal === today());
+  const omzetH = trxH.reduce((s, t) => s + t.total, 0);
+  const labaH = trxH.reduce((s, t) => s + t.laba, 0);
+
+  const perK = {};
+  trxH.forEach(t => {
+    if (!perK[t.namaKaryawan]) perK[t.namaKaryawan] = { trx: 0, omzet: 0 };
+    perK[t.namaKaryawan].trx++;
+    perK[t.namaKaryawan].omzet += t.total;
+  });
+
+  const ic = {};
+  trxH.forEach(t => t.items.forEach(it => { ic[it.nama] = (ic[it.nama] || 0) + it.qty; }));
+  const terlaris = Object.entries(ic).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const stokKritis = state.menu.filter(m => m.stok <= (m.minStok || 5));
+
+  let h = `<div style="padding:12px;padding-bottom:100px;">
+    <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;padding:16px;margin-bottom:12px;color:#fff;">
+      <div style="font-size:11px;opacity:.7;letter-spacing:1px;text-transform:uppercase;">Omzet Hari Ini</div>
+      <div style="font-size:28px;font-weight:900;color:#FF8C38;margin-top:4px;">${rp(omzetH)}</div>
+      <div style="font-size:12px;opacity:.75;margin-top:2px;">Laba: ${rp(labaH)}</div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-label">Transaksi</div><div class="stat-value text-orange">${trxH.length}</div><div class="stat-sub">hari ini</div></div>
+      <div class="stat-box"><div class="stat-label">Rata-rata</div><div class="stat-value text-green" style="font-size:14px;">${rp(trxH.length ? Math.round(omzetH / trxH.length) : 0)}</div><div class="stat-sub">per transaksi</div></div>
+    </div>`;
+
+  if (Object.keys(perK).length > 0) {
+    h += `<div class="card card-body" style="margin-bottom:12px;"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">👤 Aktivitas Karyawan</div>`;
+    Object.entries(perK).forEach(([nama, data]) => {
+      h += `<div class="between" style="padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed #E5E5EA;">
+        <div><div style="font-size:13px;font-weight:600;">${nama}</div><div style="font-size:11px;color:#8A8A8E;">${data.trx} transaksi</div></div>
+        <div style="font-weight:700;color:#E8640A;">${rp(data.omzet)}</div>
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (terlaris.length > 0) {
+    h += `<div class="card card-body" style="margin-bottom:12px;"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">🏆 Terlaris Hari Ini</div>`;
+    terlaris.forEach(([nama, qty], i) => {
+      h += `<div class="between dashed-border" style="font-size:13px;"><span>${['🥇','🥈','🥉'][i]} ${nama}</span><span style="font-weight:700;color:#E8640A;">${qty} terjual</span></div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (stokKritis.length > 0) {
+    h += `<div class="alert-kritis"><div style="font-weight:700;font-size:13px;color:#E65100;margin-bottom:8px;">⚠ Stok Perlu Diisi (${stokKritis.length})</div>`;
+    stokKritis.forEach(m => {
+      h += `<div class="between" style="font-size:12px;margin-bottom:4px;"><span>${m.nama}</span><span style="font-weight:700;color:${m.stok===0?'#C0392B':'#E65100'}">${m.stok === 0 ? 'HABIS' : 'Sisa ' + m.stok}</span></div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (trxH.length > 0) {
+    h += `<div class="card card-body"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">🕐 Transaksi Terbaru</div>`;
+    [...trxH].reverse().slice(0, 5).forEach(t => {
+      h += `<div class="between" style="padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed #E5E5EA;">
+        <div><div style="font-size:12px;font-weight:600;">${t.namaKaryawan||'—'}</div><div style="font-size:11px;color:#8A8A8E;">${t.waktu}</div></div>
+        <div style="font-weight:700;color:#E8640A;font-size:13px;">${rp(t.total)}</div>
+      </div>`;
+    });
+    h += `</div>`;
+  } else {
+    h += `<div style="text-align:center;padding:40px 20px;color:#8A8A8E;"><div style="font-size:40px;">📊</div><div style="margin-top:8px;">Belum ada transaksi hari ini.</div></div>`;
+  }
+
+  h += `</div>`;
+  el('o-content').innerHTML = h;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MENU
+// ═══════════════════════════════════════════════════════════════════════
+function renderMenu() {
+  let h = `<div style="padding:12px;padding-bottom:100px;">
+    <button class="btn btn-orange btn-full" style="margin-bottom:12px;" onclick="bukaFormMenu()">+ Tambah Menu Baru</button>`;
+
+  if (state.menu.length === 0) {
+    h += `<div style="text-align:center;padding:60px 20px;color:#8A8A8E;"><div style="font-size:40px;">📋</div><div style="margin-top:8px;">Belum ada menu.</div></div>`;
+  } else {
+    state.menu.forEach(item => {
+      const marginVal = item.harga - (item.hpp || 0);
+      const marginPct = item.harga > 0 ? Math.round((marginVal / item.harga) * 100) : 0;
+      h += `<div class="card card-body" style="margin-bottom:8px;">
+        <div class="between">
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:14px;">${item.nama}</div>
+            <div style="font-size:11px;color:#8A8A8E;margin-top:2px;">${item.kategori||'—'} · ${item.satuan}</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="btn btn-orange-pale btn-sm" onclick="editMenu(${item.id})">Edit</button>
+            <button class="btn btn-red-pale btn-sm" onclick="hapusMenu(${item.id})">Hapus</button>
+          </div>
+        </div>
+        <div class="grid3" style="margin-top:10px;">
+          <div class="bg-orange-pale" style="border-radius:8px;padding:6px 8px;">
+            <div style="font-size:10px;color:#8A8A8E;font-weight:700;">HARGA JUAL</div>
+            <div style="font-size:12px;font-weight:700;color:#E8640A;">${rp(item.harga)}</div>
+          </div>
+          <div class="bg-gray" style="border-radius:8px;padding:6px 8px;">
+            <div style="font-size:10px;color:#8A8A8E;font-weight:700;">HPP</div>
+            <div style="font-size:12px;font-weight:700;">${rp(item.hpp||0)}</div>
+          </div>
+          <div class="bg-green-pale" style="border-radius:8px;padding:6px 8px;">
+            <div style="font-size:10px;color:#8A8A8E;font-weight:700;">MARGIN</div>
+            <div style="font-size:11px;font-weight:700;color:#1E7A4A;">${marginPct}%</div>
+          </div>
+        </div>
+        <div class="between" style="margin-top:8px;font-size:12px;">
+          <span style="color:#8A8A8E;">Stok: <b style="color:${item.stok<=(item.minStok||5)?'#C0392B':'#1C1C1E'}">${item.stok} ${item.satuan}</b></span>
+          <span style="color:#8A8A8E;">Min: ${item.minStok||5}</span>
+        </div>
+      </div>`;
+    });
+  }
+  h += `</div>`;
+  el('o-content').innerHTML = h;
+}
+
+function bukaFormMenu(id) {
+  el('form-menu-id').value = id || '';
+  el('modal-menu-title').textContent = id ? 'Edit Menu' : 'Tambah Menu Baru';
+  if (id) {
+    const item = state.menu.find(m => m.id === id);
+    el('form-menu-nama').value = item.nama;
+    el('form-menu-kategori').value = item.kategori || '';
+    el('form-menu-satuan').value = item.satuan || 'cup';
+    el('form-menu-hpp').value = item.hpp || 0;
+    el('form-menu-harga').value = item.harga;
+    el('form-menu-stok').value = item.stok;
+    el('form-menu-minstok').value = item.minStok || 5;
+  } else {
+    el('form-menu-nama').value = '';
+    el('form-menu-kategori').value = '';
+    el('form-menu-satuan').value = 'cup';
+    el('form-menu-hpp').value = '';
+    el('form-menu-harga').value = '';
+    el('form-menu-stok').value = '';
+    el('form-menu-minstok').value = '5';
+    el('info-margin').style.display = 'none';
+  }
+  bukaModal('modal-menu-form');
+}
+
+function editMenu(id) { bukaFormMenu(id); }
+
+function hitungMargin() {
+  const hpp = parseInt(el('form-menu-hpp').value || 0);
+  const harga = parseInt(el('form-menu-harga').value || 0);
+  const info = el('info-margin');
+  if (hpp > 0 && harga > 0) {
+    const margin = harga - hpp;
+    const pct = Math.round((margin / harga) * 100);
+    info.style.display = 'block';
+    info.textContent = `Margin: ${rp(margin)} (${pct}%)`;
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+function simpanMenu() {
+  const nama = el('form-menu-nama').value.trim();
+  const harga = parseInt(el('form-menu-harga').value || 0);
+  if (!nama || !harga) return alert('Nama dan harga wajib diisi.');
+
+  const data = {
+    nama, kategori: el('form-menu-kategori').value.trim(),
+    satuan: el('form-menu-satuan').value.trim() || 'cup',
+    hpp: parseInt(el('form-menu-hpp').value || 0),
+    harga, stok: parseInt(el('form-menu-stok').value || 0),
+    minStok: parseInt(el('form-menu-minstok').value || 5), aktif: true
+  };
+
+  const editId = el('form-menu-id').value;
+  if (editId) {
+    const idx = state.menu.findIndex(m => m.id == editId);
+    if (idx > -1) state.menu[idx] = { ...state.menu[idx], ...data };
+  } else {
+    data.id = uid();
+    state.menu.push(data);
+  }
+
+  saveAll();
+  tutupModal('modal-menu-form');
+  renderMenu();
+  updateOwnerBadge();
+}
+
+function hapusMenu(id) {
+  konfirmasi('Hapus Menu?', 'Menu ini akan dihapus permanen.', () => {
+    state.menu = state.menu.filter(m => m.id !== id);
+    saveAll();
+    renderMenu();
+    updateOwnerBadge();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// STOK
+// ═══════════════════════════════════════════════════════════════════════
+function renderStok() {
+  const kritis = state.menu.filter(m => m.stok <= (m.minStok || 5));
+  let h = `<div style="padding:12px;padding-bottom:100px;">`;
+
+  if (kritis.length > 0) {
+    h += `<div class="alert-kritis"><div style="font-weight:700;font-size:13px;color:#E65100;margin-bottom:8px;">⚠ Perlu Diisi Ulang (${kritis.length})</div>`;
+    kritis.forEach(m => {
+      h += `<div class="between" style="font-size:12px;padding-top:4px;border-top:1px dashed #FFD54F;margin-top:4px;"><span>${m.nama}</span><span style="font-weight:700;color:${m.stok===0?'#C0392B':'#E65100'}">${m.stok===0?'HABIS':'Sisa '+m.stok}</span></div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (state.menu.length === 0) {
+    h += `<div style="text-align:center;padding:60px 20px;color:#8A8A8E;"><div style="font-size:40px;">📦</div><div style="margin-top:8px;">Belum ada item stok.</div></div>`;
+  } else {
+    state.menu.forEach(item => {
+      const pct = item.stok === 0 ? 0 : Math.min(100, (item.stok / Math.max(item.stok, (item.minStok || 5) * 3)) * 100);
+      const warna = item.stok === 0 ? '#C0392B' : item.stok <= (item.minStok || 5) ? '#FF9800' : '#1E7A4A';
+      h += `<div class="card card-body" style="margin-bottom:8px;">
+        <div class="between">
+          <div><div style="font-weight:700;font-size:14px;">${item.nama}</div><div style="font-size:11px;color:#8A8A8E;">${item.kategori||'—'}</div></div>
+          <div style="text-align:right;"><div style="font-size:22px;font-weight:900;color:${warna};">${item.stok}</div><div style="font-size:11px;color:#8A8A8E;">${item.satuan}</div></div>
+        </div>
+        <div class="stok-bar-bg"><div class="stok-bar-fill" style="width:${pct}%;background:${warna};"></div></div>
+        <div class="between" style="margin-top:8px;">
+          <span style="font-size:11px;color:#8A8A8E;">Min: ${item.minStok||5} ${item.satuan}</span>
+          <button class="btn btn-orange-pale btn-sm" onclick="bukaModalTambahStok(${item.id})">+ Tambah Stok</button>
+        </div>
+      </div>`;
+    });
+  }
+  h += `</div>`;
+  el('o-content').innerHTML = h;
+}
+
+function bukaModalTambahStok(id) {
+  const item = state.menu.find(m => m.id === id);
+  el('stok-item-id').value = id;
+  el('modal-stok-title').textContent = 'Tambah Stok: ' + item.nama;
+  el('stok-saat-ini').textContent = item.stok + ' ' + item.satuan;
+  el('inp-tambah-stok').value = '';
+  el('preview-stok').style.display = 'none';
+  bukaModal('modal-tambah-stok');
+}
+
+function previewStok() {
+  const id = parseInt(el('stok-item-id').value);
+  const item = state.menu.find(m => m.id === id);
+  const n = parseInt(el('inp-tambah-stok').value || 0);
+  const prev = el('preview-stok');
+  if (n > 0 && item) {
+    prev.style.display = 'block';
+    prev.textContent = 'Stok baru: ' + (item.stok + n) + ' ' + item.satuan;
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+function simpanTambahStok() {
+  const id = parseInt(el('stok-item-id').value);
+  const n = parseInt(el('inp-tambah-stok').value || 0);
+  if (n <= 0) return;
+  const item = state.menu.find(m => m.id === id);
+  if (item) item.stok += n;
+  saveAll();
+  tutupModal('modal-tambah-stok');
+  renderStok();
+  updateOwnerBadge();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LAPORAN OWNER
+// ═══════════════════════════════════════════════════════════════════════
+function renderLaporan() {
+  const view = state.laporanView;
+  let h = `<div>
+    <div style="display:flex;background:#fff;border-bottom:1px solid #E5E5EA;">
+      ${['harian','bulanan','riwayat'].map(v => `<button onclick="setLaporanView('${v}')" style="flex:1;padding:10px 0;border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;color:${view===v?'#E8640A':'#8A8A8E'};border-bottom:${view===v?'2px solid #E8640A':'2px solid transparent'};">${v.charAt(0).toUpperCase()+v.slice(1)}</button>`).join('')}
+    </div>
+    <div style="padding:12px;padding-bottom:100px;">`;
+
+  if (view === 'harian') {
+    const trxH = state.transaksi.filter(t => t.tanggal === state.laporanTgl);
+    const omzetH = trxH.reduce((s, t) => s + t.total, 0);
+    const labaH = trxH.reduce((s, t) => s + t.laba, 0);
+    const ic = {};
+    trxH.forEach(t => t.items.forEach(it => { ic[it.nama] = (ic[it.nama]||0) + it.qty; }));
+    const terlaris = Object.entries(ic).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+    h += `<input type="date" class="inp" value="${state.laporanTgl}" onchange="state.laporanTgl=this.value;renderLaporan();" style="margin-bottom:12px;"/>
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-label">Omzet</div><div class="stat-value text-orange">${rp(omzetH)}</div></div>
+      <div class="stat-box"><div class="stat-label">Laba</div><div class="stat-value text-green">${rp(labaH)}</div></div>
+      <div class="stat-box"><div class="stat-label">Transaksi</div><div class="stat-value">${trxH.length}</div><div class="stat-sub">kali</div></div>
+      <div class="stat-box"><div class="stat-label">Rata-rata</div><div class="stat-value" style="font-size:14px;">${rp(trxH.length?Math.round(omzetH/trxH.length):0)}</div><div class="stat-sub">per transaksi</div></div>
+    </div>`;
+
+    if (terlaris.length > 0) {
+      h += `<div class="card card-body" style="margin-bottom:12px;"><div style="font-weight:700;font-size:13px;margin-bottom:10px;">🏆 Terlaris</div>`;
+      terlaris.forEach(([nama,qty],i) => {
+        h += `<div class="between dashed-border" style="font-size:13px;"><span>${['🥇','🥈','🥉'][i]} ${nama}</span><span style="font-weight:700;color:#E8640A;">${qty} terjual</span></div>`;
+      });
+      h += `</div>`;
+    }
+    if (trxH.length === 0) h += `<div style="text-align:center;color:#8A8A8E;font-size:13px;padding:30px 0;">Tidak ada transaksi pada tanggal ini.</div>`;
+  }
+
+  if (view === 'bulanan') {
+    const trxB = state.transaksi.filter(t => t.tanggal.startsWith(state.laporanBulan));
+    const omzetB = trxB.reduce((s,t)=>s+t.total,0);
+    const labaB = trxB.reduce((s,t)=>s+t.laba,0);
+    const rh = {};
+    trxB.forEach(t => { rh[t.tanggal] = (rh[t.tanggal]||0) + t.total; });
+    const rhArr = Object.entries(rh).sort((a,b)=>a[0].localeCompare(b[0]));
+    const maxO = Math.max(...rhArr.map(r=>r[1]), 1);
+
+    h += `<input type="month" class="inp" value="${state.laporanBulan}" onchange="state.laporanBulan=this.value;renderLaporan();" style="margin-bottom:12px;"/>
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-label">Total Omzet</div><div class="stat-value text-orange" style="font-size:14px;">${rp(omzetB)}</div></div>
+      <div class="stat-box"><div class="stat-label">Total Laba</div><div class="stat-value text-green" style="font-size:14px;">${rp(labaB)}</div></div>
+      <div class="stat-box"><div class="stat-label">Hari Aktif</div><div class="stat-value">${rhArr.length}</div><div class="stat-sub">hari berjualan</div></div>
+      <div class="stat-box"><div class="stat-label">Total Transaksi</div><div class="stat-value">${trxB.length}</div></div>
+    </div>`;
+
+    if (rhArr.length > 0) {
+      h += `<div class="card card-body"><div style="font-weight:700;font-size:13px;margin-bottom:12px;">📈 Omzet per Hari</div>`;
+      rhArr.forEach(([tglH,omzet]) => {
+        h += `<div style="margin-bottom:8px;">
+          <div class="between" style="font-size:12px;margin-bottom:3px;">
+            <span style="color:#8A8A8E;">${new Date(tglH+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</span>
+            <span style="font-weight:700;color:#E8640A;">${rp(omzet)}</span>
+          </div>
+          <div class="stok-bar-bg"><div class="stok-bar-fill" style="width:${(omzet/maxO)*100}%;background:#E8640A;"></div></div>
+        </div>`;
+      });
+      h += `</div>`;
+    }
+    if (trxB.length === 0) h += `<div style="text-align:center;color:#8A8A8E;font-size:13px;padding:30px 0;">Tidak ada transaksi bulan ini.</div>`;
+  }
+
+  if (view === 'riwayat') {
+    if (state.transaksi.length > 0) {
+      h += `<button class="btn btn-red-pale btn-full" style="margin-bottom:12px;" onclick="resetTransaksi()">🔄 Reset Semua Transaksi</button>`;
+    }
+    if (state.transaksi.length === 0) {
+      h += `<div style="text-align:center;color:#8A8A8E;font-size:13px;padding:30px 0;">Belum ada transaksi.</div>`;
+    } else {
+      [...state.transaksi].reverse().forEach(t => {
+        h += `<div class="card card-body" style="margin-bottom:8px;cursor:pointer;" onclick="lihatDetailTrx(${t.id})">
+          <div class="between">
+            <div><div style="font-weight:700;font-size:13px;">#${String(t.id).slice(-6)}</div><div style="font-size:11px;color:#8A8A8E;">${t.waktu} · ${t.namaKaryawan||'—'}</div></div>
+            <div style="text-align:right;"><div style="font-weight:700;color:#E8640A;">${rp(t.total)}</div><div style="font-size:11px;color:#1E7A4A;">Laba: ${rp(t.laba)}</div></div>
+          </div>
+          <div style="font-size:12px;color:#8A8A8E;margin-top:6px;">${t.items.map(it=>it.nama+' ×'+it.qty).join(', ')}</div>
+        </div>`;
+      });
+    }
+  }
+
+  h += `</div></div>`;
+  el('o-content').innerHTML = h;
+}
+
+function setLaporanView(v) {
+  state.laporanView = v;
+  renderLaporan();
+}
+
+function lihatDetailTrx(id) {
+  const t = state.transaksi.find(t => t.id === id);
+  if (!t) return;
+  let h = `<div style="font-family:monospace;font-size:13px;margin-bottom:16px;">
+    <div style="color:#8A8A8E;margin-bottom:4px;">#${String(t.id).slice(-6)} · ${t.waktu}</div>
+    <div style="color:#8A8A8E;margin-bottom:10px;">Kasir: ${t.namaKaryawan||'—'}</div>`;
+  t.items.forEach(it => {
+    h += `<div class="between" style="margin-bottom:4px;"><span>${it.nama} ×${it.qty}</span><span>${rp(it.harga*it.qty)}</span></div>`;
+  });
+  h += `<div style="border-top:1px dashed #ddd;margin-top:8px;padding-top:8px;">
+    <div class="between" style="font-weight:700;"><span>Total</span><span style="color:#E8640A;">${rp(t.total)}</span></div>
+    <div class="between"><span>Bayar</span><span>${rp(t.bayar)}</span></div>
+    <div class="between" style="color:#1E7A4A;font-weight:700;"><span>Kembalian</span><span>${rp(t.kembalian)}</span></div>
+    <div class="between" style="color:#1E7A4A;"><span>Laba</span><span>${rp(t.laba)}</span></div>
+  </div></div>
+  <button class="btn btn-red-pale btn-full" onclick="hapusTrx(${t.id})">🗑 Hapus Transaksi Ini</button>`;
+  el('modal-detail-trx-body').innerHTML = h;
+  bukaModal('modal-detail-trx');
+}
+
+function hapusTrx(id) {
+  tutupModal('modal-detail-trx');
+  konfirmasi('Hapus Transaksi?', 'Transaksi ini akan dihapus. Stok tidak dikembalikan.', () => {
+    state.transaksi = state.transaksi.filter(t => t.id !== id);
+    saveAll();
+    renderLaporan();
+  });
+}
+
+function resetTransaksi() {
+  konfirmasi('Reset Semua Transaksi?', '⚠️ Seluruh riwayat transaksi dihapus permanen. Tidak bisa dibatalkan!', () => {
+    state.transaksi = [];
+    saveAll();
+    renderLaporan();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SETTING
+// ═══════════════════════════════════════════════════════════════════════
+function renderSetting() {
+  const s = state.settings;
+  let h = `<div style="padding:12px;padding-bottom:100px;">
+
+    <div class="card card-body" style="margin-bottom:12px;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px;">🏪 Identitas Toko</div>
+      <div class="inp-group"><label class="lbl">Nama Toko</label><input class="inp" id="set-nama-toko" value="${s.namaToko||''}"/></div>
+      <div class="inp-group"><label class="lbl">Tagline</label><input class="inp" id="set-tagline" value="${s.tagline||''}" placeholder="Opsional"/></div>
+      <div class="inp-group"><label class="lbl">Nomor HP (untuk struk)</label><input class="inp" id="set-no-hp" value="${s.noHp||''}" placeholder="08xxx"/></div>
+      <div class="inp-group"><label class="lbl">Nomor WA Owner (laporan shift)</label><input class="inp" id="set-no-wa" value="${s.noWaOwner||''}" placeholder="628xxx (kode negara)"/></div>
+      <div class="inp-group"><label class="lbl">Batas Min. Stok Global</label><input type="number" class="inp" id="set-min-stok" value="${s.minStokGlobal||5}"/></div>
+      <button class="btn btn-orange btn-full" onclick="simpanSetting()" id="btn-simpan-setting">Simpan Pengaturan</button>
+    </div>
+
+    <div class="card card-body" style="margin-bottom:12px;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px;">👤 Kelola Karyawan</div>
+      <button class="btn btn-orange-pale btn-full" style="margin-bottom:12px;" onclick="bukaModal('modal-tambah-karyawan');el('inp-nama-karyawan').value='';">+ Tambah Karyawan</button>`;
+
+  if (state.karyawan.length === 0) {
+    h += `<div style="text-align:center;padding:16px 0;color:#8A8A8E;font-size:13px;">Belum ada karyawan.</div>`;
+  } else {
+    state.karyawan.forEach(k => {
+      h += `<div class="between" style="padding:10px 0;border-bottom:1px solid #E5E5EA;">
+        <span style="font-size:14px;">👤 ${k.nama}</span>
+        <button class="btn btn-red-pale btn-sm" onclick="hapusKaryawan(${k.id})">Hapus</button>
+      </div>`;
+    });
+  }
+
+  h += `</div>
+
+    <div class="card card-body" style="margin-bottom:12px;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px;">🔒 Password Owner</div>
+      <button class="btn btn-orange-pale btn-full" onclick="bukaGantiPw()">Ganti Password</button>
+    </div>
+
+    <div class="card card-body">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px;">💾 Backup & Restore</div>
+      <div style="font-size:12px;color:#8A8A8E;margin-bottom:12px;line-height:1.6;">Backup rutin agar data aman walau cache browser dihapus.</div>
+      <button class="btn btn-green btn-full" style="margin-bottom:8px;" onclick="exportData()">⬇ Export / Backup Data</button>
+      <label class="btn btn-orange-pale btn-full" style="cursor:pointer;border-radius:10px;">
+        ⬆ Restore dari File Backup
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none;"/>
+      </label>
+      <div style="margin-top:12px;padding:10px 12px;background:#F5F5F5;border-radius:8px;font-size:11px;color:#8A8A8E;">
+        📊 ${state.menu.length} menu · ${state.transaksi.length} transaksi · ${state.karyawan.length} karyawan
+      </div>
+    </div>
+
+  </div>`;
+  el('o-content').innerHTML = h;
+}
+
+function simpanSetting() {
+  state.settings.namaToko = el('set-nama-toko').value.trim() || 'Kasir App';
+  state.settings.tagline = el('set-tagline').value.trim();
+  state.settings.noHp = el('set-no-hp').value.trim();
+  state.settings.noWaOwner = el('set-no-wa').value.trim();
+  state.settings.minStokGlobal = parseInt(el('set-min-stok').value || 5);
+  saveAll();
+  updateAwal();
+  el('o-nama-toko').textContent = state.settings.namaToko;
+  const btn = el('btn-simpan-setting');
+  btn.textContent = '✓ Tersimpan!';
+  btn.style.background = '#1E7A4A';
+  setTimeout(() => { btn.textContent = 'Simpan Pengaturan'; btn.style.background = '#E8640A'; }, 2000);
+}
+
+function simpanKaryawan() {
+  const nama = el('inp-nama-karyawan').value.trim();
+  if (!nama) return;
+  state.karyawan.push({ id: uid(), nama });
+  saveAll();
+  tutupModal('modal-tambah-karyawan');
+  renderSetting();
+}
+
+function hapusKaryawan(id) {
+  konfirmasi('Hapus Karyawan?', 'Karyawan ini akan dihapus. Riwayat transaksinya tetap tersimpan.', () => {
+    state.karyawan = state.karyawan.filter(k => k.id !== id);
+    saveAll();
+    renderSetting();
+  });
+}
+
+function bukaGantiPw() {
+  el('pw-lama').value = '';
+  el('pw-baru').value = '';
+  el('pw-konfirm').value = '';
+  el('ganti-pw-error').style.display = 'none';
+  bukaModal('modal-ganti-pw');
+}
+
+function gantiPassword() {
+  const lama = el('pw-lama').value;
+  const baru = el('pw-baru').value;
+  const konfirm = el('pw-konfirm').value;
+  const errEl = el('ganti-pw-error');
+
+  if (lama !== state.settings.ownerPassword) {
+    errEl.textContent = 'Password lama salah.'; errEl.style.display = 'block'; return;
+  }
+  if (baru.length < 4) {
+    errEl.textContent = 'Password baru minimal 4 karakter.'; errEl.style.display = 'block'; return;
+  }
+  if (baru !== konfirm) {
+    errEl.textContent = 'Konfirmasi password tidak cocok.'; errEl.style.display = 'block'; return;
+  }
+
+  state.settings.ownerPassword = baru;
+  saveAll();
+  tutupModal('modal-ganti-pw');
+  alert('Password berhasil diganti!');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BACKUP & RESTORE
+// ═══════════════════════════════════════════════════════════════════════
+function exportData() {
+  const data = { menu: state.menu, transaksi: state.transaksi, settings: state.settings, karyawan: state.karyawan, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'backup-kasir-' + today() + '.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.menu) state.menu = data.menu;
+      if (data.transaksi) state.transaksi = data.transaksi;
+      if (data.settings) state.settings = { ...DEF_SETTINGS, ...data.settings };
+      if (data.karyawan) state.karyawan = data.karyawan;
+      saveAll();
+      alert('Data berhasil dipulihkan!');
+      renderSetting();
+      updateAwal();
+    } catch { alert('File tidak valid.'); }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TUTUP MODAL KLIK LUAR
+// ═══════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════
+updateAwal();
+</script>
+</body>
+</html>
